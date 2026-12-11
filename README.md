@@ -21,8 +21,9 @@ Revox S232 app uses.
 | Media browser: DAB+ station list | ✅ |
 | Media browser: internet radio and other list sources | ✅ |
 | Play a station from automations (`media_player.play_media`) | ✅ |
-| Mute state (read only) | ✅ |
-| Mute / play / pause / next | ❌ not yet |
+| Mute / unmute | ✅ |
+| Next / previous station (DAB+ station list, other list sources) | ✅ |
+| Play / pause / stop (USB, music server, online services) | ✅ experimental |
 
 The integration polls every 30 seconds and only opens a short session each time, so the
 official Revox app keeps working in parallel.
@@ -85,6 +86,8 @@ data:
 - Loading the DAB+ station list for the first time briefly interrupts playback; the integration
   restarts the running station afterwards.
 - The source IDs 1–3 are menus of the app and are hidden from the source list.
+- Play, pause and stop are only offered for sources with tracks (not for DAB+ or the
+  cable inputs). They are confirmed by the receiver but not yet tested with every source.
 
 ## Troubleshooting
 
@@ -115,6 +118,7 @@ herunterladen → Home Assistant neu starten.
 **Einrichtung:** *Einstellungen → Geräte & Dienste → Integration hinzufügen → Revox Joy*,
 IP-Adresse eingeben. Dem Receiver im Router eine feste IP-Adresse geben.
 
-Unterstützt werden Ein/Standby, Lautstärke, Quellenwahl, Anzeige von Sender, Titel und Logo
-sowie der Medienbrowser für DAB+ und Internetradio. Fehler bitte als
+Unterstützt werden Ein/Standby, Lautstärke, Stummschalten, Quellenwahl, Sender vor/zurück,
+Play/Pause/Stop (experimentell), Anzeige von Sender, Titel und Logo sowie der Medienbrowser
+für DAB+ und Internetradio. Fehler bitte als
 [Issue](https://github.com/bes1977/ha-revox-joy/issues) melden, am besten mit Debug-Log.
