@@ -1,7 +1,12 @@
 {
   "domain": "revox_joy",
   "name": "Revox Joy",
-  "codeowners": ["@bes1977"],
+  "categories": [
+    "media_entertainment.speakers_audio"
+  ],
+  "codeowners": [
+    "@bes1977"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/bes1977/ha-revox-joy",
   "integration_type": "device",
