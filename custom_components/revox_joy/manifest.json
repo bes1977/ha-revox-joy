@@ -1,0 +1,12 @@
+{
+  "domain": "revox_joy",
+  "name": "Revox Joy",
+  "codeowners": ["@bes1977"],
+  "config_flow": true,
+  "documentation": "https://github.com/bes1977/ha-revox-joy",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/bes1977/ha-revox-joy/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

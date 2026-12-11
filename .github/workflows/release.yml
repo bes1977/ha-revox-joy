@@ -1,0 +1,24 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version aus dem Tag in manifest.json setzen
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          jq --arg v "$VERSION" '.version = $v' custom_components/revox_joy/manifest.json > m.json
+          mv m.json custom_components/revox_joy/manifest.json
+      - name: ZIP bauen
+        run: cd custom_components/revox_joy && zip -r ../../revox_joy.zip .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: revox_joy.zip

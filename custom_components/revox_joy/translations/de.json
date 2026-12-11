@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Revox Joy",
+        "description": "IP-Adresse oder Hostname deines Revox Joy (S119/S120) eingeben.",
+        "data": { "host": "Host" },
+        "data_description": { "host": "Tipp: Dem Gerät im Router eine feste IP-Adresse geben." }
+      }
+    },
+    "error": { "cannot_connect": "Revox Joy auf TCP-Port 15555 nicht erreichbar." },
+    "abort": { "already_configured": "Dieses Gerät ist bereits eingerichtet." }
+  }
+}
