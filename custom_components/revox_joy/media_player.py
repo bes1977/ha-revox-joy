@@ -27,9 +27,18 @@ FEATURES = (
     | MediaPlayerEntityFeature.TURN_OFF
     | MediaPlayerEntityFeature.VOLUME_SET
     | MediaPlayerEntityFeature.VOLUME_STEP
+    | MediaPlayerEntityFeature.VOLUME_MUTE
     | MediaPlayerEntityFeature.SELECT_SOURCE
     | MediaPlayerEntityFeature.BROWSE_MEDIA
     | MediaPlayerEntityFeature.PLAY_MEDIA
+)
+# Sender vor/zurück (DAB+ über die Senderliste, sonst über die Quelle)
+SKIP = MediaPlayerEntityFeature.NEXT_TRACK | MediaPlayerEntityFeature.PREVIOUS_TRACK
+# Wiedergabe steuern, nur bei Quellen mit Titeln (USB, Musik-Server, Online)
+TRANSPORT = (
+    MediaPlayerEntityFeature.PLAY
+    | MediaPlayerEntityFeature.PAUSE
+    | MediaPlayerEntityFeature.STOP
 )
 ROOT = "revox"
 # Diese Quellen sind Menüs der App, keine echten Eingänge
@@ -49,7 +58,6 @@ async def async_setup_entry(
 class RevoxJoyPlayer(MediaPlayerEntity):
     _attr_has_entity_name = True
     _attr_name = None
-    _attr_supported_features = FEATURES
     _attr_icon = "mdi:amplifier"
 
     def __init__(self, client: RevoxJoy, entry: RevoxJoyConfigEntry) -> None:
@@ -73,6 +81,18 @@ class RevoxJoyPlayer(MediaPlayerEntity):
     @property
     def available(self) -> bool:
         return self.c.available
+
+    @property
+    def supported_features(self) -> MediaPlayerEntityFeature:
+        feats = FEATURES
+        sid = self.c.source_id
+        if self.c.standby or sid is None:
+            return feats
+        if sid == SID_DAB:
+            return feats | SKIP
+        if not self.c.is_physical(sid):
+            return feats | SKIP | TRANSPORT
+        return feats
 
     @property
     def state(self):
@@ -149,6 +169,30 @@ class RevoxJoyPlayer(MediaPlayerEntity):
     async def async_volume_down(self) -> None:
         if self.c.volume is not None:
             await self.c.set_volume(self.c.volume - 1)
+
+    async def async_mute_volume(self, mute: bool) -> None:
+        await self.c.set_mute(mute)
+
+    async def async_media_next_track(self) -> None:
+        if self.c.source_id == SID_DAB:
+            await self.c.dab_step(1)
+        else:
+            await self.c.transport("Next")
+
+    async def async_media_previous_track(self) -> None:
+        if self.c.source_id == SID_DAB:
+            await self.c.dab_step(-1)
+        else:
+            await self.c.transport("Previous")
+
+    async def async_media_play(self) -> None:
+        await self.c.transport("Play")
+
+    async def async_media_pause(self) -> None:
+        await self.c.transport("Pause")
+
+    async def async_media_stop(self) -> None:
+        await self.c.transport("Stop")
 
     async def async_select_source(self, source: str) -> None:
         for sid, name in self.c.sources.items():

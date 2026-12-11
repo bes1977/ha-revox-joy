@@ -32,6 +32,7 @@ CMD_NAME = (0x040B, 0x001D)
 CMD_VOL_GET = (0x0601, 0x002F)      # Antwort: 00 vol 00 00 00 max
 CMD_VOL_SET = (0x0602, 0x002F)      # Daten: 00 vol
 CMD_MUTE_GET = (0x0603, 0x002F)
+CMD_MUTE_SET = (0x0604, 0x002F)     # Daten: 01 = stumm, 00 = Ton
 CMD_SELECT_SOURCE = 0x0101          # par = Quellen-ID
 CMD_STATION = 0x018B                # par = aktuelle Quellen-ID
 CMD_TITLE = 0x018D
@@ -227,6 +228,30 @@ class RevoxJoy:
     async def set_volume(self, vol: int) -> None:
         vol = max(0, min(self.volume_max, int(vol)))
         await self._do(*CMD_VOL_SET, bytes([0, vol]), wait=0.5)
+
+    async def set_mute(self, mute: bool) -> None:
+        await self._do(*CMD_MUTE_SET, b"\x01" if mute else b"\x00", wait=0.5)
+
+    async def transport(self, action: str) -> None:
+        """Wiedergabe steuern: Play, Pause, Stop, Next, Previous (XML-Befehle)."""
+        async with self._lock:
+            s = await self._open()
+            try:
+                await s._xml(action)
+                await asyncio.sleep(1.0)
+            finally:
+                await s.close()
+        await self.update()
+
+    async def dab_step(self, delta: int) -> None:
+        """Nächster/vorheriger DAB+-Sender aus der Senderliste."""
+        if not self.dab_stations:
+            await self.dab_browse()
+        if not self.dab_stations:
+            return
+        n = len(self.dab_stations)
+        cur = self.dab_index(self.station or self.last_dab)
+        await self.dab_play((cur - 1 + delta) % n + 1)
 
     # ---------- DAB+ ----------
     @staticmethod
